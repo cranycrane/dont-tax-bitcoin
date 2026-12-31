@@ -40,12 +40,25 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 .error button { color: var(--ink); }
 .intro .rows { margin-top: 3.5rem; }
 
+fieldset { margin: 2rem 0 0; padding: 0; border: 0; min-width: 0; }
+legend { padding: 0; margin-bottom: .6rem; color: var(--soft); }
+.pick { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pick label { position: relative; cursor: pointer; }
+.pick input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.pick span, .coins button, .coins select { display: grid; place-items: center; min-height: 2.5rem; padding: 0 1rem; border-radius: 1.25rem; background: var(--fill); font-weight: 600; }
+.pick input:checked + span, .coins [aria-current] { background: var(--ink); color: var(--paper); }
+.pick input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 3px; }
+
 /* Výsledek */
+.coins { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.25rem; }
+.coins select { border: 0; font: inherit; color: var(--soft); cursor: pointer; }
+.work .error { padding: 0; }
 header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; color: var(--soft); font-size: .95rem; }
-.hero { margin-top: clamp(3rem, 13vh, 7rem); }
+.hero { margin-top: clamp(2.5rem, 9vh, 5rem); }
 .hero h1 { color: var(--soft); font-size: 1.2rem; }
 .figure { margin-top: .2rem; font-size: clamp(3rem, 14vw, 5.75rem); line-height: 1.1; font-weight: 600; letter-spacing: -.04em; color: var(--green); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .figure span { font-size: .42em; letter-spacing: -.02em; }
+.figure.long { font-size: clamp(2.2rem, 9.5vw, 4rem); }
 .figure.none { color: var(--ink); }
 .worth { min-height: 1.5em; margin-top: .3rem; color: var(--soft); font-variant-numeric: tabular-nums; }
 .track { margin-top: 2rem; height: .75rem; border-radius: .375rem; background: var(--line); overflow: hidden; }

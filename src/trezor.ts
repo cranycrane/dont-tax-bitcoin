@@ -1,4 +1,5 @@
 import type { AccountInfo } from '@trezor/connect-web';
+import type { Coin } from './coins';
 import type { Movement } from './holdings';
 
 type AccountTx = NonNullable<AccountInfo['history']['transactions']>[number];
@@ -6,7 +7,7 @@ export type RawAccount = { path: string; balance: string; transactions: AccountT
 
 let connect: Promise<typeof import('@trezor/connect-web')['default']> | undefined;
 /** Knihovna se načte až po kliknutí; do té doby stránka s Trezorem nijak nekomunikuje. */
-const getConnect = () => connect ??= import('@trezor/connect-web').then(async ({ default: c }) => {
+const getConnect = (first: Coin) => connect ??= import('@trezor/connect-web').then(async ({ default: c }) => {
   await c.init({
     manifest: {
       appName: 'Můžu to utratit?',
@@ -14,8 +15,8 @@ const getConnect = () => connect ??= import('@trezor/connect-web').then(async ({
       email: import.meta.env.VITE_CONTACT_EMAIL ?? 'doplnte@example.com',
     },
     coreMode: 'auto',
-    // Jen čtení. O podpis transakce si aplikace nikdy neříká.
-    requestedPermissions: [{ permission: 'read_xpub', coin: 'btc' }, { permission: 'read_account_info', coin: 'btc' }],
+    // Jen čtení, a jen první vybrané mince. U dalších se Suite zeptá, až si je uživatel přidá.
+    requestedPermissions: [{ permission: 'read_xpub', coin: first }, { permission: 'read_account_info', coin: first }],
   });
   return c;
 }).catch(e => { connect = undefined; throw e; });
@@ -26,19 +27,19 @@ const unwrap = <T>(r: { success: true; payload: T } | { success: false; error: {
 };
 
 /** Od verze 10 účet vybírá uživatel přímo v Trezor Suite. */
-export async function pickAccounts(): Promise<{ path: string }[]> {
-  const c = await getConnect();
-  return unwrap(await c.selectAccount({ coin: 'btc', selectionType: 'multi', addressSelection: 'fullAccount', requireOnDeviceVerification: false }));
+export async function pickAccounts(coin: Coin): Promise<{ path: string }[]> {
+  const c = await getConnect(coin);
+  return unwrap(await c.selectAccount({ coin, selectionType: 'multi', addressSelection: 'fullAccount', requireOnDeviceVerification: false }));
 }
 
 const PAGE = 100;
-export async function loadAccount(path: string, onProgress: (done: number, total: number) => void): Promise<RawAccount> {
-  const c = await getConnect();
+export async function loadAccount(coin: Coin, path: string, onProgress: (done: number, total: number) => void): Promise<RawAccount> {
+  const c = await getConnect(coin);
   const seen = new Map<string, AccountTx>();
   let balance = '0';
   for (let page = 1, pages = 1; page <= pages; page++) {
     // Posíláme cestu, ne xpub: Suite si tak sama odvodí správný typ adres.
-    const info = unwrap(await c.getAccountInfo({ coin: 'btc', path, details: 'txs', page, pageSize: PAGE, suppressBackupWarning: true }));
+    const info = unwrap(await c.getAccountInfo({ coin, path, details: 'txs', page, pageSize: PAGE, suppressBackupWarning: true }));
     balance = info.balance;
     for (const tx of info.history.transactions ?? []) seen.set(tx.txid, tx);
     pages = info.page?.total ?? 1;
@@ -53,8 +54,16 @@ const int = (v: string | undefined) => {
   return n;
 };
 
-/** Změna zůstatku jednoho účtu. Vychází z toho, jak Connect počítá pole amount. */
+/**
+ * Změna zůstatku jednoho účtu. Přednostně z vlastních vstupů a výstupů: platí i tam, kde pole amount
+ * klame, třeba když Zcash odejde na stíněnou adresu a transakce nemá žádný veřejný výstup.
+ */
 function deltaOf(tx: AccountTx): number {
+  const { vin = [], vout = [] } = tx.details ?? {};
+  if ([...vin, ...vout].some(v => v.isAccountOwned)) {
+    const own = (list: typeof vin) => list.reduce((sum, v) => sum + (v.isAccountOwned ? int(v.value) : 0), 0);
+    return own(vout) - own(vin);
+  }
   switch (tx.type) {
     case 'recv': return int(tx.amount);
     case 'sent': return -(int(tx.amount) + int(tx.fee));

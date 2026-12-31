@@ -46,6 +46,13 @@ describe('data z Trezoru', () => {
       expect(mature([mv('2020-01-01', 1), ...moved])).toBe(1 - 100 / SATS);
     }
   });
+  it('vlastní vstupy a výstupy mají přednost před polem amount', () => {
+    const own = (value: string) => ({ value, isAccountOwned: true });
+    // Zcash na stíněnou adresu: žádný veřejný výstup, amount je 0, ale z účtu odešlo všechno.
+    const shielded = tx({ txid: 's', type: 'sent', amount: '0', fee: '10', details: { vin: [own('5000')], vout: [] } });
+    const normal = tx({ txid: 'n', type: 'sent', amount: '1000', fee: '10', details: { vin: [own('5000')], vout: [{ value: '1000' }, own('3990')] } });
+    expect(mergeAccounts([{ path: 'a', balance: '0', transactions: [shielded, normal] }], 0).map(m => m.delta)).toEqual([-5000, -1010]);
+  });
   it('zůstatek musí sedět s historií', () => {
     const t = [tx({ txid: '1', type: 'recv', amount: '9000', fee: '50' }), tx({ txid: '2', type: 'sent', amount: '1000', fee: '10' })];
     expect(balanceMatches([{ path: 'a', balance: '7990', transactions: t }])).toBe(true);
