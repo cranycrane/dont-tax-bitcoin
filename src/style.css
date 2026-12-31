@@ -52,7 +52,12 @@ header { display: flex; justify-content: space-between; align-items: center; gap
 .track i { display: block; height: 100%; background: var(--green); transition: width .3s; }
 .whole { margin-top: .6rem; color: var(--soft); font-variant-numeric: tabular-nums; }
 .warning { margin-top: 1.75rem; color: var(--red); font-weight: 600; }
+.remember { margin-top: 1.75rem; }
+.remember label { display: flex; align-items: center; gap: .6rem; min-height: 2.25rem; font-weight: 600; cursor: pointer; }
+.remember input { flex: none; width: 1.2rem; height: 1.2rem; margin: 0; accent-color: var(--ink); }
+.remember p { color: var(--soft); font-size: .95rem; }
 .next { margin-top: 3.25rem; }
+.heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 1rem; }
 .next h2 { font-size: 1.35rem; font-weight: 600; letter-spacing: -.02em; }
 
 /* Podrobnosti */

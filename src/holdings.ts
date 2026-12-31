@@ -47,7 +47,8 @@ export function buildHoldings(movements: Movement[], boughtOn: Record<string, Da
   return { lots: lots.filter(l => l.sats > 0), incomplete };
 }
 
-export type Group = { month: string; from: Day; sats: number; lots: Lot[] };
+/** from = první mince měsíce, by = poslední. */
+export type Group = { month: string; from: Day; by: Day; sats: number; lots: Lot[] };
 export type Summary = { total: number; mature: number; matureLots: Lot[]; upcoming: Group[] };
 
 /** Rozdělí mince na osvobozené a na ty, které dozrají později, po měsících. */
@@ -60,6 +61,6 @@ export function summarize(lots: Lot[], today: Day): Summary {
     if (day > today) months.set(day.slice(0, 7), [...months.get(day.slice(0, 7)) ?? [], l]);
   }
   const upcoming = [...months].sort(([a], [b]) => a.localeCompare(b))
-    .map(([month, l]) => ({ month, from: maturesOn(l[0]!.acquired), sats: sum(l), lots: l }));
+    .map(([month, l]) => ({ month, from: maturesOn(l[0]!.acquired), by: maturesOn(l.at(-1)!.acquired), sats: sum(l), lots: l }));
   return { total: sum(lots), mature: sum(matureLots), matureLots, upcoming };
 }

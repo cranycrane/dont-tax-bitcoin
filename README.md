@@ -1,6 +1,6 @@
 # Můžu to utratit?
 
-Ukáže, kolik bitcoinu na Trezoru držíte déle než tři roky, a kdy dozraje zbytek. Běží celé v prohlížeči, nemá vlastní server a nic neukládá.
+Ukáže, kolik bitcoinu na Trezoru držíte déle než tři roky, a kdy dozraje zbytek. Běží celé v prohlížeči, nemá vlastní server a bez souhlasu nic neukládá.
 
 > Orientační výpočet, ne daňové poradenství. Pravidla a testy v `test/holdings.test.ts` nechte před zveřejněním zkontrolovat daňovým poradcem.
 
@@ -36,12 +36,16 @@ Hostingu nenastavujte `Cross-Origin-Opener-Policy: same-origin`, jinak se přeru
 | `src/holdings.ts` | výpočet stáří mincí, bez sítě a bez DOM |
 | `src/trezor.ts` | Trezor Connect 10, jen čtení |
 | `src/prices.ts` | aktuální kurz z CoinGecko, jen pro přepočet na koruny |
+| `src/storage.ts` | opravená data nákupu v localStorage, jen se souhlasem |
+| `src/calendar.ts` | termíny do kalendáře (.ics), bez částek |
 | `src/main.ts` | rozhraní |
 
 ## Soukromí
 
 - **Trezor Suite** dostane dotaz na historii účtu a hledá ji na svém serveru, nebo ve vlastním uzlu, pokud ho uživatel v Suite pro počítač nastavil.
 - **CoinGecko** uvidí IP adresu a dotaz na dnešní kurz. Bezklíčové API má nízký sdílený limit a CoinGecko ho nedoporučuje pro produkci. Odkaz na zdroj v rozhraní ponechte.
+- **Prohlížeč** uloží ID transakcí a opravená data nákupu, jen když to uživatel zapne. Vypnutím se smažou.
+- **Kalendář** neobsahuje částky, protože se obvykle synchronizuje do cloudu.
 - Sestavená verze má CSP, která jiná spojení ze skriptů blokuje.
 
 ## Předpoklady k ověření

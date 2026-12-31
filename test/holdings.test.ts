@@ -29,7 +29,7 @@ describe('mince', () => {
   it('utraceno víc, než přišlo', () => expect(buildHoldings([mv('2025-01-01', 1), mv('2025-02-01', -2)]).incomplete).toBe(true));
   it('dozrávání po měsících, součet sedí', () => {
     const s = summarize(buildHoldings([mv('2020-01-01', 1), mv('2024-03-20', 0.2), mv('2024-03-05', 0.1), mv('2025-07-01', 0.3)]).lots, TODAY);
-    expect(s.upcoming.map(g => [g.month, g.from, g.sats])).toEqual([['2027-03', '2027-03-06', 0.3 * SATS], ['2028-07', '2028-07-02', 0.3 * SATS]]);
+    expect(s.upcoming.map(g => [g.month, g.from, g.by, g.sats])).toEqual([['2027-03', '2027-03-06', '2027-03-21', 0.3 * SATS], ['2028-07', '2028-07-02', '2028-07-02', 0.3 * SATS]]);
     expect(s.mature + s.upcoming.reduce((a, g) => a + g.sats, 0)).toBe(s.total);
   });
   it('prázdná peněženka', () => expect(summarize([], TODAY)).toEqual({ total: 0, mature: 0, matureLots: [], upcoming: [] }));
