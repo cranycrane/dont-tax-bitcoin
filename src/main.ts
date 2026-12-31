@@ -27,6 +27,9 @@ const btc = (sats: number) => `${num(sats)} BTC`;
 const date = (d: Day) => d.split('-').reverse().map(Number).join('. ');
 const monthName = (m: string) => new Date(`${m}-15T12:00:00Z`).toLocaleDateString('cs-CZ', { month: 'long', year: 'numeric' });
 
+const source = () => h('p', {}, 'Aplikace je open source. ',
+  h('a', { href: 'https://github.com/cranycrane/dont-tax-bitcoin', target: '_blank', rel: 'noopener noreferrer' }, 'Zdrojový kód na GitHubu'));
+
 // ---------- Úvod ----------
 function intro(status?: string, error?: string) {
   app.className = 'intro';
@@ -43,6 +46,7 @@ function intro(status?: string, error?: string) {
         h('p', {}, h('strong', {}, 'Tato stránka'), ' vidí historii účtů, které vyberete. Počítá u vás v prohlížeči a po zavření vše zapomene. Seed, PIN ani podpis transakce nikdy nechce.'),
         h('p', {}, h('strong', {}, 'Trezor Suite'), ' hledá historii účtu na serveru Trezoru, stejně jako při běžném používání. Pokud v ní máte vlastní uzel, ptá se jeho.'),
         h('p', {}, h('strong', {}, 'CoinGecko'), ' uvidí vaši IP adresu a dotaz na dnešní kurz. O vašich mincích se nic nedozví.')))),
+    h('footer', {}, source()),
   ]));
 }
 
@@ -146,7 +150,7 @@ function render() {
         h('p', {}, 'U každé příchozí platby hlídáme, jestli od ní uplynuly víc než tři roky. Co jste z účtů odeslali, odečítáme vždy od nejstarších mincí.'),
         h('p', {}, 'Přesun mezi vybranými účty stáří nemění. Mince poslané z účtu, který jste nevybrali, vypadají jako nové, proto vyberte všechny.'),
         h('p', {}, 'Osvobození po třech letech platí pro příjmy do 40 milionů Kč ročně a ne pro krypto v obchodním majetku.')))),
-    h('footer', {}, 'Pokud jste prodávali bitcoin i odjinud, může být osvobozených mincí méně. Orientační výpočet podle § 4 odst. 1 písm. zk zákona o daních z příjmů, ne daňové poradenství.'),
+    h('footer', {}, h('p', {}, 'Pokud jste prodávali bitcoin i odjinud, může být osvobozených mincí méně. Orientační výpočet podle § 4 odst. 1 písm. zk zákona o daních z příjmů, ne daňové poradenství.'), source()),
   ]));
   renderWorth();
   if (key) app.querySelector<HTMLElement>(`[data-key="${CSS.escape(key)}"]`)?.focus();
