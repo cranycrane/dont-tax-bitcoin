@@ -1,0 +1,54 @@
+# Můžu to utratit?
+
+Ukáže, kolik bitcoinu na Trezoru držíte déle než tři roky, a kdy dozraje zbytek. Běží celé v prohlížeči, nemá vlastní server a nic neukládá.
+
+> Orientační výpočet, ne daňové poradenství. Pravidla a testy v `test/holdings.test.ts` nechte před zveřejněním zkontrolovat daňovým poradcem.
+
+## Spuštění
+
+```sh
+npm install
+npm run dev       # http://localhost:5173
+npm test
+npm run build     # statické soubory v dist/
+```
+
+Potřebujete Chrome nebo jiný prohlížeč založený na Chromiu, případně spuštěnou aplikaci Trezor Suite. Soubor `index.html` neotvírejte přímo z disku, Trezor Connect potřebuje webovou adresu.
+
+Před zveřejněním nastavte v souboru `.env` údaje, které uživateli ukáže Trezor Suite:
+
+```
+VITE_CONTACT_EMAIL=vas@email.cz
+VITE_APP_URL=https://vase-adresa.cz
+```
+
+Hostingu nenastavujte `Cross-Origin-Opener-Policy: same-origin`, jinak se přeruší spojení s oknem Trezor Suite. Použijte `same-origin-allow-popups`.
+
+## Jak to funguje
+
+1. `selectAccount`: uživatel vybere účty v Trezor Suite. Od Connect 10 už `getAccountInfo` účet samo nevybírá.
+2. `getAccountInfo` s `details: 'txs'` po stránkách načte historii.
+3. `src/trezor.ts` spojí účty podle txid, takže přesun mezi nimi stáří mincí nemění.
+4. `src/holdings.ts` přehraje historii metodou FIFO a rozdělí mince podle toho, kdy uplynou víc než tři roky.
+
+| Soubor | Co dělá |
+|---|---|
+| `src/holdings.ts` | výpočet stáří mincí, bez sítě a bez DOM |
+| `src/trezor.ts` | Trezor Connect 10, jen čtení |
+| `src/prices.ts` | aktuální kurz z CoinGecko, jen pro přepočet na koruny |
+| `src/main.ts` | rozhraní |
+
+## Soukromí
+
+- **Trezor Suite** dostane dotaz na historii účtu a hledá ji na svém serveru, nebo ve vlastním uzlu, pokud ho uživatel v Suite pro počítač nastavil.
+- **CoinGecko** uvidí IP adresu a dotaz na dnešní kurz. Bezklíčové API má nízký sdílený limit a CoinGecko ho nedoporučuje pro produkci. Odkaz na zdroj v rozhraní ponechte.
+- Sestavená verze má CSP, která jiná spojení ze skriptů blokuje.
+
+## Předpoklady k ověření
+
+- FIFO přes všechny připojené účty dohromady.
+- Datum nabytí je den příchodu do peněženky, dokud ho uživatel neopraví.
+- Prodeje mimo připojené účty aplikace nezná; mohly spotřebovat nejstarší mince.
+- Neřeší limit 100 000 Kč ročně, strop 40 mil. Kč, obchodní majetek ani dědictví.
+
+Licence MIT. Projekt není spojený se společností Trezor.
