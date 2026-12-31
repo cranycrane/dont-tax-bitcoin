@@ -36,6 +36,9 @@ const units = (sats: number) => `${num(sats)} ${coin.toUpperCase()}`;
 const date = (d: Day) => d.split('-').reverse().map(Number).join('. ');
 const monthName = (m: string) => new Date(`${m}-15T12:00:00Z`).toLocaleDateString('cs-CZ', { month: 'long', year: 'numeric' });
 
+/** Logo a název. Obrázek je jen ozdoba, čtečka obrazovky přečte název. */
+const coinLabel = (c: Coin) => [h('img', { src: COINS[c].logo, alt: '', width: 20, height: 20 }), COINS[c].name];
+
 const source = () => h('p', {}, 'Aplikace je open source. ',
   h('a', { href: 'https://github.com/cranycrane/dont-tax-bitcoin', target: '_blank', rel: 'noopener noreferrer' }, 'Zdrojový kód na GitHubu'));
 
@@ -46,7 +49,7 @@ function intro(status?: string, error?: string) {
     h('h1', {}, 'Můžu to utratit?'),
     h('p', { className: 'lead' }, 'Zjistěte, kolik kryptoměn držíte déle než tři roky. Ty v Česku prodáte i utratíte bez daně.'),
     !status && import.meta.env.MODE !== 'demo' && h('fieldset', { className: 'pick' }, h('legend', {}, 'Začít s mincí'),
-      ...COIN_LIST.map(c => h('label', {}, h('input', { type: 'radio', name: 'coin', value: c, checked: c === coin, onchange: () => { coin = c; } }), h('span', {}, COINS[c].name)))),
+      ...COIN_LIST.map(c => h('label', {}, h('input', { type: 'radio', name: 'coin', value: c, checked: c === coin, onchange: () => { coin = c; } }), h('span', {}, ...coinLabel(c))))),
     status ? h('p', { className: 'status', aria: { role: 'status' } }, status) : h('div', { className: 'actions' },
       import.meta.env.MODE !== 'demo' && h('button', { className: 'primary', onclick: () => connect(coin) }, 'Připojit Trezor'),
       h('button', { className: 'quiet', onclick: startDemo }, 'Vyzkoušet na ukázce')),
@@ -65,7 +68,7 @@ const retryButton = () => retry && h('button', { className: 'quiet', onclick: ()
 /** Chyba nesmí smazat mince, které už jsou načtené. */
 function fail(message: string) {
   if (!wallets.size) return intro(undefined, message);
-  notice = message;
+  notice = message; adding = false;
   render();
 }
 async function connect(next: Coin, again = false) {
@@ -105,9 +108,9 @@ function startDemo() {
   coin = 'btc';
   start();
 }
-function start() { notice = ''; render(); if (typeof rate === 'string') void refreshRate(); }
+function start() { notice = ''; adding = false; render(); if (typeof rate === 'string') void refreshRate(); }
 function reset() {
-  wallets.clear(); isDemo = false; retry = undefined; notice = ''; open.clear(); remember = saveFailed = false;
+  wallets.clear(); isDemo = adding = false; retry = undefined; notice = ''; open.clear(); remember = saveFailed = false;
   for (const k of Object.keys(boughtOn)) delete boughtOn[k];
   intro();
 }
@@ -176,17 +179,18 @@ function downloadCalendar(today: Day) {
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
+let adding = false;
+const keyed = <T extends HTMLElement>(key: string, el: T): T => { el.dataset['key'] = key; return el; };
 /** Přepínání načtených mincí a přidání další. */
 function coinNav() {
   const rest = isDemo ? [] : COIN_LIST.filter(c => !wallets.has(c));
-  const add = h('select', { aria: { 'aria-label': 'Přidat další minci' }, onchange: () => { if (add.value) void connect(add.value as Coin); } },
-    h('option', { value: '' }, 'Přidat minci'), ...rest.map(c => h('option', { value: c }, COINS[c].name)));
+  const more = keyed('add', h('button', { className: 'add', onclick: () => { adding = !adding; render(); }, aria: { 'aria-expanded': String(adding) } }, adding ? 'Zavřít' : 'Přidat minci'));
   return h('nav', { className: 'coins', aria: { 'aria-label': 'Mince' } },
     ...COIN_LIST.filter(c => wallets.has(c)).map(c => {
-      const b = h('button', { onclick: () => { coin = c; notice = ''; open.clear(); render(); }, aria: c === coin ? { 'aria-current': 'true' } : {} }, COINS[c].name);
-      b.dataset['key'] = `coin-${c}`;
-      return b;
-    }), rest.length > 0 && add);
+      return keyed(`coin-${c}`, h('button', { onclick: () => { coin = c; notice = ''; open.clear(); render(); }, aria: c === coin ? { 'aria-current': 'true' } : {} }, ...coinLabel(c)));
+    }), rest.length > 0 && more,
+    adding && rest.length > 0 && h('div', { className: 'rest', aria: { role: 'group', 'aria-label': 'Kterou minci přidat' } },
+      ...rest.map(c => h('button', { onclick: () => connect(c) }, ...coinLabel(c)))));
 }
 
 function render() {

@@ -57,4 +57,6 @@ Hostingu nenastavujte `Cross-Origin-Opener-Policy: same-origin`, jinak se přeru
 - Stíněný Zcash a litecoin v MWEB aplikace nevidí. Po návratu na běžnou adresu vypadají jako nové.
 - Neřeší limit 100 000 Kč ročně, strop 40 mil. Kč, obchodní majetek ani dědictví.
 
+Loga mincí pocházejí z balíčku [cryptocurrency-icons](https://github.com/spothq/cryptocurrency-icons) (CC0) a patří příslušným projektům.
+
 Licence MIT. Projekt není spojený se společností Trezor.
