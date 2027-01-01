@@ -1,6 +1,6 @@
 # Můžu to utratit?
 
-Ukáže, kolik kryptoměn na Trezoru držíte déle než tři roky, a kdy dozraje zbytek. Umí Bitcoin, Litecoin, Dogecoin, Bitcoin Cash a Zcash. Běží celé v prohlížeči, nemá vlastní server a bez souhlasu nic neukládá.
+Ukáže, kolik kryptoměn na Trezoru držíte déle než tři roky, a kdy dozraje zbytek. Umí Bitcoin, Litecoin, Dogecoin, Bitcoin Cash, Zcash a hlavní mince EVM sítí: Ethereum, Arbitrum, Base, Optimism, Polygon, BNB Smart Chain, Avalanche a Ethereum Classic. Běží celé v prohlížeči, nemá vlastní server a bez souhlasu nic neukládá.
 
 > Orientační výpočet, ne daňové poradenství. Pravidla a testy v `test/holdings.test.ts` nechte před zveřejněním zkontrolovat daňovým poradcem.
 
@@ -55,8 +55,10 @@ Hostingu nenastavujte `Cross-Origin-Opener-Policy: same-origin`, jinak se přeru
 - Datum nabytí je den příchodu do peněženky, dokud ho uživatel neopraví.
 - Prodeje mimo připojené účty aplikace nezná; mohly spotřebovat nejstarší mince.
 - Stíněný Zcash a litecoin v MWEB aplikace nevidí. Po návratu na běžnou adresu vypadají jako nové.
+- Výsledek se srovnává se skutečným zůstatkem, vždy v neprospěch uživatele: nevysvětlený přebytek je dnes nabytý, chybějící částka se odečte od nejstarších mincí.
+- EVM: počítá se jen hlavní mince sítě, každá síť zvlášť. Tokeny a stablecoiny ne. Staking, mosty a zabalení (WETH) vypadají jako odeslání a návrat jako nové nabytí.
 - Neřeší limit 100 000 Kč ročně, strop 40 mil. Kč, obchodní majetek ani dědictví.
 
-Loga mincí pocházejí z balíčku [cryptocurrency-icons](https://github.com/spothq/cryptocurrency-icons) (CC0) a patří příslušným projektům.
+Loga mincí pocházejí z balíčku [cryptocurrency-icons](https://github.com/spothq/cryptocurrency-icons) (CC0) a z [web3icons](https://github.com/0xa3k5/web3icons) (MIT). Patří příslušným projektům.
 
 Licence MIT. Projekt není spojený se společností Trezor.
