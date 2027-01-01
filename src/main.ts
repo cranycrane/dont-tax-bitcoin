@@ -269,7 +269,7 @@ function render() {
       h('div', { className: 'track', aria: { 'aria-hidden': 'true' } }, fill),
       h('p', { className: 'whole' }, !s.total ? `Na vybraných účtech teď žádné ${shown.unit} není.`
         : s.mature === s.total ? 'To je všechno, co na účtech máte.' : `z celkových ${units(s.total)}`)),
-    shown.token?.stable && h('p', { className: 'warning mild' }, 'Stablecoin: tříleté osvobození pro něj podle textu zákona platí, ale Finanční správa to výslovně nepotvrdila. U větší částky se zeptejte daňového poradce. Elektronické peněžní tokeny (třeba USDC) nemají osvobození pro prodeje do 100 000 Kč ročně.'),
+    shown.token?.stable && h('p', { className: 'warning mild' }, 'U stablecoinů není jisté, jestli tříleté osvobození platí. Zákon je z něj výslovně nevylučuje, výklady se ale liší a Finanční správa je nerozhodla. Před prodejem se zeptejte daňového poradce. Elektronické peněžní tokeny (třeba USDC) nemají osvobození pro prodeje do 100 000 Kč ročně.'),
     gapNote(gap, s.total),
     rememberRow(),
     !!next && h('section', { className: 'next' }, h('div', { className: 'heading' }, h('h2', {}, 'Kdy přibudou další'),

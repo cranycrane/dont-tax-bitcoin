@@ -1,0 +1,11 @@
+name: Něco mi chybí
+description: Jiná peněženka, mince nebo funkce.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: situace
+    attributes: { label: V jaké situaci byste to použili, placeholder: Mám bitcoin na jiné peněžence než Trezor a chci vědět, kdy ho můžu prodat. }
+    validations: { required: true }
+  - type: input
+    id: dnes
+    attributes: { label: Jak to řešíte dnes, placeholder: Vedu si tabulku }

@@ -2,6 +2,9 @@
   "name": "muzu-to-utratit",
   "version": "0.1.0",
   "private": true,
+  "description": "Ukáže, kolik kryptoměn na Trezoru držíte déle než tři roky.",
+  "homepage": "https://dont-tax-bitcoin.vercel.app",
+  "repository": "github:cranycrane/dont-tax-bitcoin",
   "type": "module",
   "license": "MIT",
   "scripts": {

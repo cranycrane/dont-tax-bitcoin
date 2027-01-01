@@ -1,0 +1,18 @@
+name: Nesedí mi výsledek
+description: Číslo nebo datum neodpovídá vaší evidenci, nebo se aplikace nechová správně.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "**Tohle je veřejné.** Nepište adresy, xpub, ID transakcí ani skutečné částky. Nikdo od nás nikdy nebude chtít váš seed."
+  - type: input
+    id: mince
+    attributes: { label: Mince nebo síť, placeholder: Bitcoin }
+    validations: { required: true }
+  - type: textarea
+    id: popis
+    attributes: { label: Co aplikace ukázala a co jste čekali, placeholder: Ukázala asi polovinu toho, co mám v evidenci déle než tři roky. Před dvěma lety jsem vracel mince ze stakingu. }
+    validations: { required: true }
+  - type: input
+    id: prostredi
+    attributes: { label: Trezor a prohlížeč, placeholder: Trezor Safe 3 a Chrome na Macu }

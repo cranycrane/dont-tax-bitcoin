@@ -1,69 +1,66 @@
 # Můžu to utratit?
 
-Ukáže, kolik kryptoměn na Trezoru držíte déle než tři roky, a kdy dozraje zbytek. Umí Bitcoin, Litecoin, Dogecoin, Bitcoin Cash, Zcash a hlavní mince EVM sítí: Ethereum, Arbitrum, Base, Optimism, Polygon, BNB Smart Chain, Avalanche a Ethereum Classic. Na EVM sítích ukáže i tokeny a stablecoiny. Běží celé v prohlížeči, nemá vlastní server a bez souhlasu nic neukládá.
+**Kolik krypta už můžete prodat bez daně?** Připojte Trezor a uvidíte jedno číslo: kolik držíte déle než tři roky. A k tomu dny, kdy přibude další.
 
-> Orientační výpočet, ne daňové poradenství. Pravidla a testy v `test/holdings.test.ts` nechte před zveřejněním zkontrolovat daňovým poradcem.
+### [Vyzkoušet na ukázce, i bez Trezoru](https://dont-tax-bitcoin.vercel.app)
 
-## Spuštění
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/obrazky/vysledek-tmava.png">
+  <img src="docs/obrazky/vysledek-svetla.png" width="560" alt="Ukázka výsledku: déle než tři roky držíte 0,12 BTC z celkových 0,28 BTC. Pod tím jsou data, kdy přibudou další.">
+</picture>
 
-```sh
-npm install
-npm run dev       # http://localhost:5173
-npm test
-npm run build     # statické soubory v dist/
-```
+## Proč na tom záleží
 
-Potřebujete Chrome nebo jiný prohlížeč založený na Chromiu, případně spuštěnou aplikaci Trezor Suite. Soubor `index.html` neotvírejte přímo z disku, Trezor Connect potřebuje webovou adresu.
+V Česku je prodej krypta po více než třech letech držení osvobozený od daně. Stejný prodej o pár týdnů dřív osvobozený být nemusí:
 
-Před zveřejněním nastavte v souboru `.env` údaje, které uživateli ukáže Trezor Suite:
-
-```
-VITE_CONTACT_EMAIL=vas@email.cz
-VITE_APP_URL=https://vase-adresa.cz
-```
-
-Hostingu nenastavujte `Cross-Origin-Opener-Policy: same-origin`, jinak se přeruší spojení s oknem Trezor Suite. Použijte `same-origin-allow-popups`.
-
-## Jak to funguje
-
-1. `selectAccount`: uživatel vybere účty v Trezor Suite. Od Connect 10 už `getAccountInfo` účet samo nevybírá.
-2. `getAccountInfo` s `details: 'txs'` po stránkách načte historii.
-3. `src/trezor.ts` spojí účty podle txid, takže přesun mezi nimi stáří mincí nemění.
-4. `src/holdings.ts` přehraje historii metodou FIFO a rozdělí mince podle toho, kdy uplynou víc než tři roky.
-
-| Soubor | Co dělá |
+| Koupeno za 50 000 Kč, prodáno za 300 000 Kč | Daň |
 |---|---|
-| `src/holdings.ts` | výpočet stáří mincí, bez sítě a bez DOM |
-| `src/coins.ts` | podporované mince |
-| `src/tokens.ts` | rozpoznání tokenů podle kontraktu, stablecoiny |
-| `src/generated/` | seznam kontraktů a loga, vytvoří `npm run tokens` |
-| `src/trezor.ts` | Trezor Connect 10, jen čtení |
-| `src/prices.ts` | aktuální kurzy z CoinGecko, jen pro přepočet na koruny |
-| `src/storage.ts` | opravená data nákupu v localStorage, jen se souhlasem |
-| `src/calendar.ts` | termíny do kalendáře (.ics), bez částek |
-| `src/main.ts` | rozhraní |
+| Držíte méně než tři roky | 37 500 Kč |
+| Držíte déle než tři roky | **0 Kč** |
 
-## Soukromí
+<sub>Zjednodušený příklad se sazbou 15 %, bez dalších nákladů. Osvobození má roční strop 40 milionů Kč a netýká se krypta v obchodním majetku.</sub>
 
-- **Trezor Suite** dostane dotaz na historii účtu a hledá ji na svém serveru, nebo ve vlastním uzlu, pokud ho uživatel v Suite pro počítač nastavil.
-- **CoinGecko** uvidí IP adresu a dotaz na kurzy všech podporovaných mincí a 32 nejznámějších tokenů najednou, takže nepozná, které uživatel drží. Bezklíčové API má nízký sdílený limit a CoinGecko ho nedoporučuje pro produkci. Odkaz na zdroj v rozhraní ponechte.
-- **Prohlížeč** uloží ID transakcí a opravená data nákupu, jen když to uživatel zapne. Vypnutím se smažou.
-- **Kalendář** neobsahuje částky, protože se obvykle synchronizuje do cloudu.
-- Sestavená verze má CSP, která jiná spojení ze skriptů blokuje.
+Jenže kdo nakupuje postupně, má v peněžence mince různého stáří. Trezor ukáže zůstatek, ne to, kolik z něj už má tři roky za sebou.
 
-## Předpoklady k ověření
+## Co dostanete
 
-- FIFO přes všechny připojené účty dohromady, každá kryptoměna zvlášť.
-- Datum nabytí je den příchodu do peněženky, dokud ho uživatel neopraví.
-- Prodeje mimo připojené účty aplikace nezná; mohly spotřebovat nejstarší mince.
-- Stíněný Zcash a litecoin v MWEB aplikace nevidí. Po návratu na běžnou adresu vypadají jako nové.
-- Výsledek se srovnává se skutečným zůstatkem, vždy v neprospěch uživatele: nevysvětlený přebytek je dnes nabytý, chybějící částka se odečte od nejstarších mincí.
-- EVM: každá síť i každý token se počítá zvlášť, i když jde o stejný token na jiné síti. NFT se vynechávají. Staking, mosty a zabalení (WETH) vypadají jako odeslání a návrat jako nové nabytí.
-- Tokeny se poznají jen podle adresy kontraktu. Co není v seznamu, aplikace označí jako neznámé, protože název si podvodný token může zvolit libovolně. U méně známých tokenů nezobrazuje kurz.
-- Směna tokenu za jiný je nové nabytí.
-- Stablecoiny: elektronické peněžní tokeny zákon vylučuje z limitu 100 000 Kč (§ 4 odst. 1 písm. zj), u tříletého testu (písm. zk) takovou výjimku nemá. Finanční správa to výslovně nepotvrdila.
-- Neřeší limit 100 000 Kč ročně, strop 40 mil. Kč, obchodní majetek ani dědictví.
+- **Jedno číslo místo tabulky.** Kolik držíte déle než tři roky, po jednotlivých mincích.
+- **Datum, na které se vyplatí počkat.** Kdy a kolik přibude, s možností uložit si termíny do kalendáře.
+- **Opatrný výsledek.** Když historie nesouhlasí se zůstatkem, aplikace počítá v neprospěch výsledku a řekne vám to.
+- **Opravu data.** Koupili jste na burze a do Trezoru poslali později? Zadáte skutečné datum nákupu.
 
-Loga mincí pocházejí z balíčku [cryptocurrency-icons](https://github.com/spothq/cryptocurrency-icons) (CC0) a z [web3icons](https://github.com/0xa3k5/web3icons) (MIT), odkud je i většina seznamu kontraktů. Patří příslušným projektům.
+## Komu ukážete své krypto
 
-Licence MIT. Projekt není spojený se společností Trezor.
+Nám ne. Nemáme server, registraci ani měření návštěvnosti.
+
+- Výpočet běží ve vašem prohlížeči a po zavření stránky se zapomene. Uložit se dají jen opravená data nákupu, a to jen s vaším souhlasem.
+- Aplikace jen čte. Nikdy nechce seed ani PIN a neumí nic odeslat.
+- Historii účtů hledá Trezor Suite, stejně jako při běžném používání. S vlastním uzlem v Suite se ptá jeho.
+- Nemusíte nám věřit. Kód je celý tady, [kdo přesně co uvidí](docs/soukromi.md) jsme sepsali a aplikaci si můžete [spustit sami](CONTRIBUTING.md).
+
+## Co umí
+
+| | |
+|---|---|
+| **Mince** | Bitcoin, Litecoin, Dogecoin, Bitcoin Cash, Zcash |
+| **EVM sítě** | Ethereum, Arbitrum, Base, Optimism, Polygon, BNB Smart Chain, Avalanche, Ethereum Classic |
+| **Tokeny** | přes tisíc známých tokenů včetně USDC a USDT, podvržené odliší podle adresy kontraktu |
+| **Peněženka** | Trezor, v Chromu nebo jiném prohlížeči na Chromiu |
+
+Nevyplní daňové přiznání a nenahradí poradce. Odpovídá na jednu otázku. Kde si zákonem nejsme jistí, třeba u stablecoinů, to [říkáme otevřeně](docs/vypocet.md).
+
+## Hledáme první uživatele s Trezorem
+
+Projekt je nový. Výpočet hlídají automatické testy, ale na skutečných peněženkách zatím ověřený není. Nejvíc pomůžete, když:
+
+1. porovnáte výsledek se svou evidencí a [napíšete, co nesedí](https://github.com/cranycrane/dont-tax-bitcoin/issues/new/choose) (bez adres a částek),
+2. řeknete, co vám chybí, třeba jiná peněženka než Trezor,
+3. dáte hvězdičku, ať projekt najdou i ostatní.
+
+Chcete přispět kódem? Začněte v [CONTRIBUTING.md](CONTRIBUTING.md).
+
+---
+
+**In English:** *Můžu to utratit?* ("Can I spend it?") shows Czech Trezor owners how much of their crypto they have held for over three years, which Czech law generally exempts from income tax. It runs entirely in the browser, with no account and no backend. The interface is in Czech.
+
+Orientační výpočet, ne daňové poradenství. Licence [MIT](LICENSE). Projekt není spojený se společností Trezor. Loga patří příslušným projektům, [zdroje](CONTRIBUTING.md#loga-a-seznam-tokenů).
