@@ -33,8 +33,8 @@ describe('ukládání', () => {
 
 describe('kalendář', () => {
   const groups = [
-    { month: '2027-03', from: '2027-03-06', by: '2027-03-31', sats: 12_345_678, lots: [{ txid: 'tajne-id', arrived: '2024-03-05', acquired: '2024-03-05', sats: 12_345_678 }] },
-    { month: '2028-07', from: '2028-07-02', by: '2028-07-02', sats: 5, lots: [] },
+    { month: '2027-03', from: '2027-03-06', by: '2027-03-31', amount: 12_345_678n, lots: [{ txid: 'tajne-id', arrived: '2024-03-05', acquired: '2024-03-05', amount: 12_345_678n }] },
+    { month: '2028-07', from: '2028-07-02', by: '2028-07-02', amount: 5n, lots: [] },
   ];
   const ics = toCalendar(groups, new Date('2026-12-31T09:00:00Z'));
   it('událost za každý měsíc, celý den', () => {

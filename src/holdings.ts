@@ -1,8 +1,8 @@
 /**
- * Kolik bitcoinu je drženo déle než tři roky. Bez sítě, bez DOM.
+ * Kolik mincí je drženo déle než tři roky. Bez sítě, bez DOM.
  * § 4 odst. 1 písm. zk zákona č. 586/1992 Sb.: doba mezi nabytím a převodem musí přesáhnout 3 roky.
+ * Částky jsou celá čísla v nejmenších jednotkách (satoshi, wei).
  */
-export const SATS = 100_000_000;
 const YEARS = 3;
 
 /** Den ve tvaru RRRR-MM-DD, časové pásmo Praha. */
@@ -16,51 +16,65 @@ export function maturesOn(acquired: Day): Day {
   return new Date(Date.UTC(y + YEARS, m - 1, d + 1)).toISOString().slice(0, 10);
 }
 
-/** Změna držení v sat za všechny připojené účty dohromady, včetně poplatku. */
-export type Movement = { txid: string; time: number; delta: number };
-export type Lot = { txid: string; arrived: Day; acquired: Day; sats: number };
-export type Holdings = { lots: Lot[]; incomplete: boolean };
+/** Změna držení za všechny připojené účty dohromady, včetně poplatku. */
+export type Movement = { txid: string; time: number; delta: bigint };
+/** txid chybí u rozdílu, který historie nevysvětluje. */
+export type Lot = { txid?: string; arrived: Day; acquired: Day; amount: bigint };
+/** gap = skutečný zůstatek minus to, co vychází z historie. */
+export type Holdings = { lots: Lot[]; gap: bigint };
 
-/** Přehraje historii. Odchozí platby ubírají vždy z nejstarších mincí (FIFO). */
-export function buildHoldings(movements: Movement[], boughtOn: Record<string, Day> = {}): Holdings {
-  const lots: Lot[] = [];
-  let incomplete = false;
-  // Při stejném čase bloku nejdřív příjmy, aby utrácení nešlo do minusu.
-  for (const m of [...movements].sort((a, b) => a.time - b.time || b.delta - a.delta)) {
-    const arrived = toDay(m.time);
-    if (m.delta > 0) {
-      const own = boughtOn[m.txid];
-      // Nákup nemohl proběhnout až po příchodu do peněženky.
-      lots.push({ txid: m.txid, arrived, acquired: own && own <= arrived ? own : arrived, sats: m.delta });
-      lots.sort((a, b) => a.acquired.localeCompare(b.acquired) || a.arrived.localeCompare(b.arrived));
-    } else {
-      let left = -m.delta;
-      for (const lot of lots) {
-        const used = Math.min(left, lot.sats);
-        lot.sats -= used;
-        left -= used;
-        if (!left) break;
-      }
-      if (left) incomplete = true;
-    }
+const sum = (lots: Lot[]) => lots.reduce((a, l) => a + l.amount, 0n);
+
+/** Odebere od nejstarších mincí. Co v seznamu chybí, ignoruje; projeví se to jako rozdíl proti zůstatku. */
+function take(lots: Lot[], amount: bigint) {
+  while (amount > 0n && lots.length) {
+    const lot = lots[0]!;
+    if (lot.amount > amount) { lot.amount -= amount; return; }
+    amount -= lot.amount;
+    lots.shift();
   }
-  return { lots: lots.filter(l => l.sats > 0), incomplete };
+}
+
+/**
+ * Přehraje historii. Odchozí platby ubírají vždy z nejstarších mincí (FIFO).
+ * S balance na závěr srovná výsledek se skutečností, a to vždy v neprospěch uživatele:
+ * přebytek bere jako dnes nabytý, chybějící částku odečte od nejstarších.
+ */
+export function buildHoldings(movements: Movement[], boughtOn: Record<string, Day>, today: Day, balance?: bigint): Holdings {
+  const lots: Lot[] = [];
+  // Při stejném čase bloku nejdřív příjmy, aby utrácení nešlo do minusu.
+  const byTime = [...movements].sort((a, b) => a.time - b.time || (a.delta < b.delta ? 1 : a.delta > b.delta ? -1 : 0));
+  for (const m of byTime) {
+    if (m.delta < 0n) { take(lots, -m.delta); continue; }
+    const arrived = toDay(m.time);
+    const own = boughtOn[m.txid];
+    // Nákup nemohl proběhnout až po příchodu do peněženky.
+    const lot = { txid: m.txid, arrived, acquired: own && own <= arrived ? own : arrived, amount: m.delta };
+    let at = lots.length;
+    while (at > 0 && lots[at - 1]!.acquired > lot.acquired) at--;
+    lots.splice(at, 0, lot);
+  }
+  const gap = balance === undefined ? 0n : balance - sum(lots);
+  if (gap > 0n) lots.push({ arrived: today, acquired: today, amount: gap });
+  else take(lots, -gap);
+  return { lots, gap };
 }
 
 /** from = první mince měsíce, by = poslední. */
-export type Group = { month: string; from: Day; by: Day; sats: number; lots: Lot[] };
-export type Summary = { total: number; mature: number; matureLots: Lot[]; upcoming: Group[] };
+export type Group = { month: string; from: Day; by: Day; amount: bigint; lots: Lot[] };
+export type Summary = { total: bigint; mature: bigint; matureLots: Lot[]; upcoming: Group[] };
 
 /** Rozdělí mince na osvobozené a na ty, které dozrají později, po měsících. */
 export function summarize(lots: Lot[], today: Day): Summary {
-  const sum = (l: Lot[]) => l.reduce((a, x) => a + x.sats, 0);
-  const matureLots = lots.filter(l => maturesOn(l.acquired) <= today);
+  const matureLots: Lot[] = [];
   const months = new Map<string, Lot[]>();
   for (const l of lots) {
     const day = maturesOn(l.acquired);
-    if (day > today) months.set(day.slice(0, 7), [...months.get(day.slice(0, 7)) ?? [], l]);
+    if (day <= today) { matureLots.push(l); continue; }
+    const month = months.get(day.slice(0, 7));
+    if (month) month.push(l); else months.set(day.slice(0, 7), [l]);
   }
   const upcoming = [...months].sort(([a], [b]) => a.localeCompare(b))
-    .map(([month, l]) => ({ month, from: maturesOn(l[0]!.acquired), by: maturesOn(l.at(-1)!.acquired), sats: sum(l), lots: l }));
+    .map(([month, l]) => ({ month, from: maturesOn(l[0]!.acquired), by: maturesOn(l.at(-1)!.acquired), amount: sum(l), lots: l }));
   return { total: sum(lots), mature: sum(matureLots), matureLots, upcoming };
 }

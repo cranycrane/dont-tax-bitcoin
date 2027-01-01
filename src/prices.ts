@@ -7,7 +7,7 @@ export type Rates = Partial<Record<Coin, number>>;
  * Ptáme se vždy na všechny mince najednou, aby dotaz neprozradil, které uživatel drží.
  */
 export async function loadRates(): Promise<Rates> {
-  const ids = COIN_LIST.map(c => COINS[c].gecko).join(',');
+  const ids = [...new Set(COIN_LIST.map(c => COINS[c].gecko))].join(',');
   const res = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=czk`,
     { referrerPolicy: 'no-referrer', credentials: 'omit', signal: AbortSignal.timeout(10_000) });
   if (!res.ok) throw new Error(`CoinGecko vrátil chybu ${res.status}`);

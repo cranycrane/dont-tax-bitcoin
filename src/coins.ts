@@ -1,16 +1,52 @@
+import avax from 'cryptocurrency-icons/svg/color/avax.svg?url';
 import bch from 'cryptocurrency-icons/svg/color/bch.svg?url';
+import bnb from 'cryptocurrency-icons/svg/color/bnb.svg?url';
 import btc from 'cryptocurrency-icons/svg/color/btc.svg?url';
 import doge from 'cryptocurrency-icons/svg/color/doge.svg?url';
+import etc from 'cryptocurrency-icons/svg/color/etc.svg?url';
+import eth from 'cryptocurrency-icons/svg/color/eth.svg?url';
 import ltc from 'cryptocurrency-icons/svg/color/ltc.svg?url';
 import zec from 'cryptocurrency-icons/svg/color/zec.svg?url';
+import arb from './logos/arbitrum-one.svg?url';
+import base from './logos/base.svg?url';
+import op from './logos/optimism.svg?url';
+import pol from './logos/polygon.svg?url';
 
-/** Mince s modelem UTXO, které Trezor Connect 10 umí. Všechny mají 8 desetinných míst. */
+type Info = { name: string; unit: string; gecko: string; logo: string; evm: boolean };
+const utxo = (name: string, unit: string, gecko: string, logo: string): Info => ({ name, unit, gecko, logo, evm: false });
+const evm = (name: string, unit: string, gecko: string, logo: string): Info => ({ name, unit, gecko, logo, evm: true });
+
+/** Klíč je označení sítě v Trezor Connect. U EVM sítí sledujeme jen jejich hlavní minci, ne tokeny. */
 export const COINS = {
-  btc: { name: 'Bitcoin', gecko: 'bitcoin', logo: btc },
-  ltc: { name: 'Litecoin', gecko: 'litecoin', logo: ltc },
-  doge: { name: 'Dogecoin', gecko: 'dogecoin', logo: doge },
-  bch: { name: 'Bitcoin Cash', gecko: 'bitcoin-cash', logo: bch },
-  zec: { name: 'Zcash', gecko: 'zcash', logo: zec },
-} as const;
+  btc: utxo('Bitcoin', 'BTC', 'bitcoin', btc),
+  eth: evm('Ethereum', 'ETH', 'ethereum', eth),
+  ltc: utxo('Litecoin', 'LTC', 'litecoin', ltc),
+  doge: utxo('Dogecoin', 'DOGE', 'dogecoin', doge),
+  bch: utxo('Bitcoin Cash', 'BCH', 'bitcoin-cash', bch),
+  zec: utxo('Zcash', 'ZEC', 'zcash', zec),
+  arb: evm('Arbitrum', 'ETH', 'ethereum', arb),
+  base: evm('Base', 'ETH', 'ethereum', base),
+  op: evm('Optimism', 'ETH', 'ethereum', op),
+  pol: evm('Polygon', 'POL', 'polygon-ecosystem-token', pol),
+  bsc: evm('BNB Smart Chain', 'BNB', 'binancecoin', bnb),
+  avax: evm('Avalanche', 'AVAX', 'avalanche-2', avax),
+  etc: evm('Ethereum Classic', 'ETC', 'ethereum-classic', etc),
+} satisfies Record<string, Info>;
 export type Coin = keyof typeof COINS;
 export const COIN_LIST = Object.keys(COINS) as Coin[];
+/** Na úvodu jsou vidět hned, ostatní až po rozbalení. */
+export const MAIN_COINS: Coin[] = ['btc', 'eth', 'ltc', 'doge'];
+
+export const decimals = (c: Coin) => COINS[c].evm ? 18 : 8;
+/** Desetinné číslo jen pro přepočet na koruny a grafiku, ne pro součty. */
+export const toNumber = (amount: bigint, c: Coin) => Number(amount) / 10 ** decimals(c);
+
+/** Zaokrouhluje vždy dolů, aby aplikace neukázala víc, než uživatel má. */
+export function format(amount: bigint, c: Coin): string {
+  const shown = COINS[c].evm ? 6 : 8;
+  const units = amount / 10n ** BigInt(decimals(c) - shown);
+  if (units === 0n && amount > 0n) return `< 0,${'1'.padStart(shown, '0')}`;
+  const text = units.toString().padStart(shown + 1, '0');
+  const fraction = text.slice(-shown).replace(/0+$/, '');
+  return BigInt(text.slice(0, -shown)).toLocaleString('cs-CZ') + (fraction && `,${fraction}`);
+}
