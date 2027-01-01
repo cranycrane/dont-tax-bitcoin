@@ -2,7 +2,7 @@
 
 **Kolik krypta už můžete prodat bez daně?** Připojte Trezor a uvidíte jedno číslo: kolik držíte déle než tři roky. A k tomu dny, kdy přibude další.
 
-### [Vyzkoušet na ukázce, i bez Trezoru](https://dont-tax-bitcoin.vercel.app)
+### [Vyzkoušet na ukázce, i bez Trezoru](https://dont-tax-crypto.vercel.app)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/obrazky/vysledek-tmava.png">
