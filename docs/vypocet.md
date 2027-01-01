@@ -29,4 +29,4 @@ Každá mince, síť i token se počítá zvlášť, i když jde o stejný token
 
 **Stablecoiny.** Elektronické peněžní tokeny zákon vylučuje z osvobození do 100 000 Kč (§ 4 odst. 1 písm. zj). U tříletého osvobození (písm. zk) jsme takovou výjimku v textu nenašli, některé zdroje ale uvádějí, že se na stablecoiny nevztahuje, a Finanční správa to výslovně nerozhodla. Aplikace je počítá a upozorňuje na to.
 
-Našli jste chybu? [Napište nám](https://github.com/cranycrane/dont-tax-bitcoin/issues/new/choose), nejlépe s odkazem na zákon nebo výklad.
+Našli jste chybu? [Napište nám](https://github.com/cranycrane/dont-tax-crypto/issues/new/choose), nejlépe s odkazem na zákon nebo výklad.

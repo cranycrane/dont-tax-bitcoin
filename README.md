@@ -53,7 +53,7 @@ Nevyplní daňové přiznání a nenahradí poradce. Odpovídá na jednu otázku
 
 Projekt je nový. Výpočet hlídají automatické testy, ale na skutečných peněženkách zatím ověřený není. Nejvíc pomůžete, když:
 
-1. porovnáte výsledek se svou evidencí a [napíšete, co nesedí](https://github.com/cranycrane/dont-tax-bitcoin/issues/new/choose) (bez adres a částek),
+1. porovnáte výsledek se svou evidencí a [napíšete, co nesedí](https://github.com/cranycrane/dont-tax-crypto/issues/new/choose) (bez adres a částek),
 2. řeknete, co vám chybí, třeba jiná peněženka než Trezor,
 3. dáte hvězdičku, ať projekt najdou i ostatní.
 

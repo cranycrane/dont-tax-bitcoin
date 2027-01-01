@@ -47,7 +47,7 @@ const monthName = (m: string) => new Date(`${m}-15T12:00:00Z`).toLocaleDateStrin
 const coinLabel = (c: Coin) => [h('img', { src: COINS[c].logo, alt: '', width: 20, height: 20 }), COINS[c].name];
 
 const source = () => h('p', {}, 'Aplikace je open source. ',
-  h('a', { href: 'https://github.com/cranycrane/dont-tax-bitcoin', target: '_blank', rel: 'noopener noreferrer' }, 'Zdrojový kód na GitHubu'));
+  h('a', { href: 'https://github.com/cranycrane/dont-tax-crypto', target: '_blank', rel: 'noopener noreferrer' }, 'Zdrojový kód na GitHubu'));
 
 let allCoins = false;
 // ---------- Úvod ----------

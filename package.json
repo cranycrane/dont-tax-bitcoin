@@ -4,7 +4,7 @@
   "private": true,
   "description": "Ukáže, kolik kryptoměn na Trezoru držíte déle než tři roky.",
   "homepage": "https://dont-tax-crypto.vercel.app",
-  "repository": "github:cranycrane/dont-tax-bitcoin",
+  "repository": "github:cranycrane/dont-tax-crypto",
   "type": "module",
   "license": "MIT",
   "scripts": {
