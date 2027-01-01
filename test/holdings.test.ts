@@ -54,11 +54,11 @@ describe('srovnání se skutečným zůstatkem', () => {
 describe('zobrazení částek', () => {
   const wei = 10n ** 18n;
   it('zaokrouhluje dolů a nic nezamlčí', () => {
-    expect(format(1999999999999999999n, 'eth')).toBe('1,999999');
-    expect(format(1n, 'eth')).toBe('< 0,000001');
-    expect(format(0n, 'eth')).toBe('0');
-    expect(format(sat(0.5), 'btc')).toBe('0,5');
-    expect(format(1234n * wei, 'eth').replace(/\s/g, ' ')).toBe('1 234');
+    expect(format(1999999999999999999n, 18)).toBe('1,999999');
+    expect(format(1n, 18)).toBe('< 0,000001');
+    expect(format(0n, 18)).toBe('0');
+    expect(format(sat(0.5), 8)).toBe('0,5');
+    expect(format(1234n * wei, 18).replace(/\s/g, ' ')).toBe('1 234');
   });
 });
 

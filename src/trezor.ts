@@ -1,10 +1,11 @@
 import type { AccountInfo } from '@trezor/connect-web';
 import { COINS, type Coin } from './coins';
 import type { Movement } from './holdings';
+import type { RawToken } from './tokens';
 
 type AccountTx = NonNullable<AccountInfo['history']['transactions']>[number];
 export type Account = { path: string; address?: string };
-export type RawAccount = { path: string; balance: string; transactions: AccountTx[] };
+export type RawAccount = { path: string; balance: string; transactions: AccountTx[]; tokens?: { contract: string; balance?: string }[] };
 
 let connect: Promise<typeof import('@trezor/connect-web')['default']> | undefined;
 /** Knihovna se načte až po kliknutí; do té doby stránka s Trezorem nijak nekomunikuje. */
@@ -40,14 +41,16 @@ export async function loadAccount(coin: Coin, { path, address }: Account, onProg
   const which = COINS[coin].evm && address ? { descriptor: address } : { path };
   const seen = new Map<string, AccountTx>();
   let balance = '0';
+  let tokens: RawAccount['tokens'];
   for (let page = 1, pages = 1; page <= pages; page++) {
-    const info = unwrap(await c.getAccountInfo({ coin, ...which, details: 'txs', page, pageSize: PAGE, suppressBackupWarning: true }));
+    const info = unwrap(await c.getAccountInfo({ coin, ...which, details: 'txs', ...(COINS[coin].evm && { tokens: 'used' as const }), page, pageSize: PAGE, suppressBackupWarning: true }));
     balance = info.balance;
+    tokens ??= info.tokens;
     for (const tx of info.history.transactions ?? []) seen.set(tx.txid, tx);
     pages = info.page?.total ?? 1;
     onProgress(seen.size, info.history.total);
   }
-  return { path, balance, transactions: [...seen.values()] };
+  return { path, balance, transactions: [...seen.values()], tokens };
 }
 
 const int = (v: string | undefined) => BigInt(v || '0');
@@ -102,8 +105,35 @@ export function mergeAccounts(accounts: RawAccount[], now: number): Movement[] {
   return [...byTx.values()].filter(m => m.delta !== 0n);
 }
 
+const pending = (accounts: RawAccount[]) => accounts.some(a => a.transactions.some(t => !t.blockHeight || t.blockHeight <= 0));
+
+/** Pohyby tokenů podle kontraktu. NFT vynecháváme. Přesun mezi vlastními účty se vyruší. */
+export function mergeTokens(accounts: RawAccount[], now: number): RawToken[] {
+  const found = new Map<string, RawToken & { byTx: Map<string, Movement> }>();
+  for (const acc of accounts) for (const tx of acc.transactions) {
+    if (tx.type === 'failed') continue;
+    for (const t of tx.tokens ?? []) {
+      if (!/^(ERC|BEP)20$/.test(t.standard ?? '') || t.type === 'self' || !t.contract) continue;
+      const contract = t.contract.toLowerCase();
+      const token = found.get(contract) ?? { contract, symbol: t.symbol, name: t.name, decimals: t.decimals, movements: [], byTx: new Map() };
+      found.set(contract, token);
+      // Jedna transakce může hýbat víc tokeny, proto má každý pohyb vlastní klíč.
+      const m = token.byTx.get(tx.txid) ?? { txid: `${tx.txid}:${contract}`, time: tx.blockTime || now, delta: 0n };
+      m.delta += t.type === 'recv' ? int(t.amount) : -int(t.amount);
+      token.byTx.set(tx.txid, m);
+    }
+  }
+  const waiting = pending(accounts);
+  return [...found.values()].map(({ byTx, ...token }) => {
+    const balances = accounts.filter(a => a.transactions.some(t => t.tokens?.some(x => x.contract?.toLowerCase() === token.contract)))
+      .map(a => a.tokens?.find(x => x.contract?.toLowerCase() === token.contract)?.balance);
+    const complete = !waiting && balances.every(b => b !== undefined);
+    return { ...token, movements: [...byTx.values()].filter(m => m.delta !== 0n), balance: complete ? balances.reduce((sum, b) => sum + int(b), 0n) : undefined };
+  }).filter(t => t.movements.length > 0);
+}
+
 /** Skutečný zůstatek. undefined, když něco čeká na potvrzení: historie a zůstatek se pak liší právem. */
 export function totalBalance(accounts: RawAccount[]): bigint | undefined {
-  if (accounts.some(a => a.transactions.some(t => !t.blockHeight || t.blockHeight <= 0))) return undefined;
+  if (pending(accounts)) return undefined;
   return accounts.reduce((sum, a) => sum + int(a.balance), 0n);
 }

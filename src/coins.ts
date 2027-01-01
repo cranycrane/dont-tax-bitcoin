@@ -39,14 +39,15 @@ export const MAIN_COINS: Coin[] = ['btc', 'eth', 'ltc', 'doge'];
 
 export const decimals = (c: Coin) => COINS[c].evm ? 18 : 8;
 /** Desetinné číslo jen pro přepočet na koruny a grafiku, ne pro součty. */
-export const toNumber = (amount: bigint, c: Coin) => Number(amount) / 10 ** decimals(c);
+export const toNumber = (amount: bigint, places: number) => Number(amount) / 10 ** places;
 
 /** Zaokrouhluje vždy dolů, aby aplikace neukázala víc, než uživatel má. */
-export function format(amount: bigint, c: Coin): string {
-  const shown = COINS[c].evm ? 6 : 8;
-  const units = amount / 10n ** BigInt(decimals(c) - shown);
+export function format(amount: bigint, places: number): string {
+  const shown = places > 8 ? 6 : places;
+  const units = amount / 10n ** BigInt(places - shown);
   if (units === 0n && amount > 0n) return `< 0,${'1'.padStart(shown, '0')}`;
   const text = units.toString().padStart(shown + 1, '0');
-  const fraction = text.slice(-shown).replace(/0+$/, '');
-  return BigInt(text.slice(0, -shown)).toLocaleString('cs-CZ') + (fraction && `,${fraction}`);
+  const cut = text.length - shown;
+  const fraction = text.slice(cut).replace(/0+$/, '');
+  return BigInt(text.slice(0, cut)).toLocaleString('cs-CZ') + (fraction && `,${fraction}`);
 }

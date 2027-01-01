@@ -9,7 +9,8 @@
     "build": "tsc --noEmit && vite build",
     "build:demo": "vite build --mode demo --outDir dist-demo",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "tokens": "node scripts/generate-tokens.mjs"
   },
   "dependencies": {
     "@fontsource-variable/instrument-sans": "^6.0.1",
@@ -19,6 +20,8 @@
     "tslib": "^2.9.1"
   },
   "devDependencies": {
+    "@web3icons/common": "^0.12.1",
+    "@web3icons/core": "^4.1.1",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vite-plugin-singlefile": "^2.3.4",

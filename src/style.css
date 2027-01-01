@@ -106,3 +106,15 @@ footer { margin-top: 2rem; font-size: .875rem; color: var(--soft); }
 @media (max-width: 30rem) {
     }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Tokeny */
+.back { margin-top: 1rem; }
+.unknown { color: var(--red); }
+.note { color: var(--soft); font-size: .95rem; }
+.token { display: flex; align-items: center; gap: .85rem; width: 100%; min-height: 4rem; text-align: left; border-bottom: 1px solid var(--line); }
+.token:hover strong { text-decoration: underline; text-underline-offset: .2em; }
+.token img, .token i { flex: none; width: 1.75rem; height: 1.75rem; border-radius: 50%; }
+.token i { display: grid; place-items: center; background: var(--fill); font-style: normal; font-size: .85rem; font-weight: 600; }
+.token span { min-width: 0; overflow-wrap: anywhere; }
+.token small { display: block; color: var(--soft); font-size: .9rem; }
+.token .value { margin-left: auto; text-align: right; font-variant-numeric: tabular-nums; }
